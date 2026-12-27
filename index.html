@@ -3,24 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Прогноз погоды</title>
-  <!-- TODO: подключить таблицу стилей css/style.css -->
+  <title>Прогноз погоды в Румынии</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- TODO: разметка шапки приложения (заголовок, кнопка "Обновить") -->
+  <div class="tricolor" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
 
-  <!-- TODO: контейнер для текущей локации (сегодня + 2 дня) -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1 class="brand-title">Погода в Румынии</h1>
+        <p class="brand-subtitle">для студентов программы обмена</p>
+      </div>
+      <button type="button" class="btn btn-refresh" id="refreshBtn">Обновить</button>
+    </div>
+  </header>
 
-  <!-- TODO: форма добавления города с полем ввода и выпадающим списком подсказок -->
+  <section class="search-bar">
+    <form class="add-form" id="cityForm" novalidate>
+      <div class="input-wrap">
+        <input type="text" id="cityInput" class="city-input" placeholder="Поиск города..." autocomplete="off" aria-label="Название города">
+        <ul class="suggestions" id="suggestions" hidden></ul>
+      </div>
+      <button type="submit" class="btn btn-primary">Добавить</button>
+    </form>
+    <p class="form-error" id="cityError" hidden></p>
+  </section>
 
-  <!-- TODO: контейнер для ошибки под полем ввода города -->
+  <main class="container">
+    <div class="layout">
+      <section class="current" id="currentSection">
+        <h2 class="section-title" id="currentTitle">Текущее местоположение</h2>
+        <div class="forecast" id="currentForecast"></div>
+        <p class="empty-hint" id="currentEmpty">Определяем местоположение...</p>
+      </section>
 
-  <!-- TODO: контейнер для списка дополнительных городов (как минимум 2) -->
+      <aside class="cities" id="citiesSection">
+        <h2 class="section-title">Другие города</h2>
+        <div class="cities-list" id="citiesList"></div>
+        <p class="empty-hint" id="citiesEmpty">Пока нет добавленных городов</p>
+      </aside>
+    </div>
+  </main>
 
-  <!-- TODO: модальное окно / блок состояния загрузки -->
+  <footer class="footer">
+    <p>Прогноз погоды в Румынии</p>
+  </footer>
 
-  <!-- TODO: модальное окно / блок состояния ошибки -->
+  <div class="overlay" id="loadingOverlay" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Загрузка...</p>
+  </div>
 
-  <!-- TODO: подключить скрипты js/cities.js, js/api.js, js/storage.js, js/app.js -->
+  <div class="overlay" id="errorOverlay" hidden>
+    <div class="error-box">
+      <h3>Ошибка</h3>
+      <p id="errorMessage"></p>
+      <button type="button" class="btn btn-danger" id="errorClose">Закрыть</button>
+    </div>
+  </div>
+
+  <script src="js/cities.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
