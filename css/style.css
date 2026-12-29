@@ -253,6 +253,22 @@ body {
   color: var(--muted);
 }
 
+.day-advice {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  text-align: center;
+}
+
+.day-advice span {
+  margin-right: 6px;
+  font-size: 16px;
+}
+
 .empty-hint {
   color: var(--muted);
   font-size: 15px;
