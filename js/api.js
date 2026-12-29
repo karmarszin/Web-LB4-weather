@@ -1,4 +1,5 @@
 const WEATHER_API_URL = "https://api.open-meteo.com/v1/forecast";
+const REVERSE_GEOCODE_URL = "https://api.bigdatacloud.net/data/reverse-geocode-client";
 
 const WEATHER_CODES = {
   0: { description: "Идеально, чтобы прогулять пару и пойти гулять по центру", icon: "☀️" },
@@ -152,4 +153,20 @@ async function fetchWeather(latitude, longitude) {
     },
     daily: dailyList,
   };
+}
+
+async function reverseGeocode(latitude, longitude) {
+  const params = new URLSearchParams({
+    latitude: latitude,
+    longitude: longitude,
+    localityLanguage: "ru",
+  });
+
+  const response = await fetch(REVERSE_GEOCODE_URL + "?" + params.toString());
+
+  if (!response.ok) {
+    throw new Error("Не удалось определить город");
+  }
+
+  return response.json();
 }

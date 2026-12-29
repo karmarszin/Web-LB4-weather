@@ -5,6 +5,7 @@ let state = {
 };
 
 let geoCoords = null;
+let geoLocation = null;
 
 const refreshBtn = document.getElementById("refreshBtn");
 const currentTitle = document.getElementById("currentTitle");
@@ -85,12 +86,13 @@ function renderCities() {
   citiesEmpty.hidden = state.cities.length > 0 || hasGeoEntry;
 
   if (hasGeoEntry) {
+    const geoLabel = geoLocation && geoLocation.city ? geoLocation.city : "Текущее местоположение";
     const geoCard = document.createElement("div");
     geoCard.className = "city-card";
     geoCard.dataset.name = "__geo__";
     geoCard.innerHTML = `
       <div class="city-info">
-        <span class="city-name">Текущее местоположение</span>
+        <span class="city-name">${geoLabel}</span>
       </div>
       <div class="city-actions">
         <button type="button" class="btn btn-show">Показать</button>
@@ -129,9 +131,29 @@ async function loadWeather(latitude, longitude) {
   }
 }
 
+async function resolveGeoLocation(latitude, longitude) {
+  try {
+    const data = await reverseGeocode(latitude, longitude);
+    geoLocation = {
+      city: data.city || data.locality || data.principalSubdivision || "",
+      inRomania: data.countryCode === "RO",
+    };
+  } catch (err) {
+    geoLocation = { city: "", inRomania: true };
+  }
+}
+
 async function loadActive() {
   if (state.active === "geo" && geoCoords) {
-    currentTitle.textContent = "Текущее местоположение";
+    if (geoLocation && !geoLocation.inRomania) {
+      currentTitle.textContent = "Текущее местоположение";
+      currentForecast.innerHTML = "";
+      currentEmpty.textContent = "Вы находитесь не в Румынии";
+      currentEmpty.hidden = false;
+      return;
+    }
+    const title = geoLocation && geoLocation.city ? geoLocation.city : "Текущее местоположение";
+    currentTitle.textContent = title;
     await loadWeather(geoCoords.latitude, geoCoords.longitude);
     return;
   }
@@ -174,8 +196,10 @@ function attemptGeolocation() {
       if (state.active === null) {
         state.active = "geo";
       }
-      saveAndRender();
-      loadActive();
+      resolveGeoLocation(geoCoords.latitude, geoCoords.longitude).then(function () {
+        saveAndRender();
+        loadActive();
+      });
     },
     function () {
       state.geoAllowed = false;
@@ -201,7 +225,9 @@ function refreshAll() {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         };
-        loadActive();
+        resolveGeoLocation(geoCoords.latitude, geoCoords.longitude).then(function () {
+          loadActive();
+        });
       },
       function () {
         showError("Не удалось получить геолокацию");
