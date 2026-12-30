@@ -61,62 +61,61 @@ function hideSuggestions() {
 
 function renderForecast(weather) {
   currentEmpty.hidden = true;
-  currentForecast.innerHTML = "";
+  let html = "";
   weather.daily.forEach(function (day, index) {
-    const card = document.createElement("article");
-    card.className = index === 0 ? "day-card today" : "day-card";
     const adviceHtml = index === 0
       ? `<div class="day-advice"><span>${day.adviceIcon}</span>${day.advice}</div>`
       : "";
-    card.innerHTML = `
-      <h3 class="day-name">${day.dayName}</h3>
-      <div class="day-icon">${day.icon}</div>
-      <div class="day-temp">${Math.round(day.tempMax)}°</div>
-      <div class="day-desc">${day.description}</div>
-      <div class="day-desc">мин ${Math.round(day.tempMin)}°</div>
-      ${adviceHtml}
+    html += `
+      <article class="${index === 0 ? "day-card today" : "day-card"}">
+        <h3 class="day-name">${day.dayName}</h3>
+        <div class="day-icon">${day.icon}</div>
+        <div class="day-temp">${Math.round(day.tempMax)}°</div>
+        <div class="day-desc">${day.description}</div>
+        <div class="day-desc">мин ${Math.round(day.tempMin)}°</div>
+        ${adviceHtml}
+      </article>
     `;
-    currentForecast.appendChild(card);
   });
+  currentForecast.innerHTML = html;
 }
 
 function renderCities() {
-  citiesList.innerHTML = "";
   const hasGeoEntry = state.geoAllowed && state.active !== "geo";
   citiesEmpty.hidden = state.cities.length > 0 || hasGeoEntry;
 
+  let html = "";
+
   if (hasGeoEntry) {
     const geoLabel = geoLocation && geoLocation.city ? geoLocation.city : "Текущее местоположение";
-    const geoCard = document.createElement("div");
-    geoCard.className = "city-card";
-    geoCard.dataset.name = "__geo__";
-    geoCard.innerHTML = `
-      <div class="city-info">
-        <span class="city-name">${geoLabel}</span>
-      </div>
-      <div class="city-actions">
-        <button type="button" class="btn btn-show">Показать</button>
+    html += `
+      <div class="city-card" data-name="__geo__">
+        <div class="city-info">
+          <span class="city-name">${geoLabel}</span>
+        </div>
+        <div class="city-actions">
+          <button type="button" class="btn btn-show">Показать</button>
+        </div>
       </div>
     `;
-    citiesList.appendChild(geoCard);
   }
 
   state.cities.forEach(function (name) {
     const active = state.active === name;
-    const card = document.createElement("div");
-    card.className = "city-card";
-    card.dataset.name = name;
-    card.innerHTML = `
-      <div class="city-info">
-        <span class="city-name">${name}</span>
-      </div>
-      <div class="city-actions">
-        <button type="button" class="btn btn-show"${active ? " disabled" : ""}>${active ? "Активен" : "Показать"}</button>
-        <button type="button" class="btn btn-remove">Удалить</button>
+    html += `
+      <div class="city-card" data-name="${name}">
+        <div class="city-info">
+          <span class="city-name">${name}</span>
+        </div>
+        <div class="city-actions">
+          <button type="button" class="btn btn-show"${active ? " disabled" : ""}>${active ? "Активен" : "Показать"}</button>
+          <button type="button" class="btn btn-remove">Удалить</button>
+        </div>
       </div>
     `;
-    citiesList.appendChild(card);
   });
+
+  citiesList.innerHTML = html;
 }
 
 async function loadWeather(latitude, longitude) {
@@ -270,18 +269,20 @@ function handleAddCity(event) {
 }
 
 function renderSuggestions(list) {
-  suggestions.innerHTML = "";
-  list.forEach(function (city) {
-    const li = document.createElement("li");
-    li.textContent = city.name;
-    li.addEventListener("click", function () {
-      cityInput.value = city.name;
-      clearFormError();
-      hideSuggestions();
-    });
-    suggestions.appendChild(li);
-  });
+  suggestions.innerHTML = list.map(function (city) {
+    return `<li data-name="${city.name}">${city.name}</li>`;
+  }).join("");
   suggestions.hidden = false;
+}
+
+function handleSuggestionClick(event) {
+  const li = event.target.closest("li");
+  if (!li) {
+    return;
+  }
+  cityInput.value = li.dataset.name;
+  clearFormError();
+  hideSuggestions();
 }
 
 function handleInput() {
@@ -356,6 +357,7 @@ function init() {
   cityForm.addEventListener("submit", handleAddCity);
   cityInput.addEventListener("input", handleInput);
   cityInput.addEventListener("focus", handleFocus);
+  suggestions.addEventListener("click", handleSuggestionClick);
   document.addEventListener("click", closeSuggestionsOutside);
   errorClose.addEventListener("click", hideError);
   citiesList.addEventListener("click", handleCitiesClick);
